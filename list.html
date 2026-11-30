@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko" class="notranslate" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>과제 체크 - 목록</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>📌 과제 체크</h1>
+      <nav>
+        <a href="index.html">등록</a>
+        <a href="list.html" class="active">목록</a>
+        <a href="stat.html">통계</a>
+      </nav>
+    </header>
+    <main>
+      <div class="card">
+        <div class="btns" id="filterBtns">
+          <button type="button" class="sel" onclick="setFilter('전체', this)">전체</button>
+          <button type="button" onclick="setFilter('정보', this)">정보</button>
+          <button type="button" onclick="setFilter('국어', this)">국어</button>
+          <button type="button" onclick="setFilter('수학', this)">수학</button>
+          <button type="button" onclick="setFilter('영어', this)">영어</button>
+        </div>
+      </div>
+      <div id="listArea"></div>
+    </main>
+  </div>
+  <script>
+    let filter = '전체';
+    function setFilter(sub, btn) {
+      filter = sub;
+      document.querySelectorAll('#filterBtns button').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      draw();
+    }
+    function toggle(id) {
+      const list = JSON.parse(localStorage.getItem('tasks') || '[]');
+      const target = list.find(x => x.id === id);
+      if (target) target.done = !target.done;
+      localStorage.setItem('tasks', JSON.stringify(list));
+      draw();
+    }
+    function draw() {
+      const list = JSON.parse(localStorage.getItem('tasks') || '[]');
+      const filtered = filter === '전체' ? list : list.filter(x => x.subject === filter);
+      const area = document.getElementById('listArea');
+      if (!filtered.length) {
+        area.innerHTML = '<div class="card center">등록된 과제가 없습니다.</div>';
+        return;
+      }
+      area.innerHTML = filtered.map(x => `
+        <div class="card row ${x.done ? 'done' : ''}">
+          <input type="checkbox" ${x.done ? 'checked' : ''} onchange="toggle(${x.id})">
+          <div style="flex:1;">
+            <span class="badge">${x.subject}</span>
+            <span class="date">${x.date}</span>
+            <p class="title">${x.title}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+    draw();
+  </script>
+</body>
+</html>
