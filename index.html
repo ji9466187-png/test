@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko" class="notranslate" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>과제 체크 - 등록</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>📌 과제 체크</h1>
+      <nav>
+        <a href="index.html" class="active">등록</a>
+        <a href="list.html">목록</a>
+        <a href="stat.html">통계</a>
+      </nav>
+    </header>
+    <main>
+      <div id="msg"></div>
+      <div class="card">
+        <label>과목</label>
+        <div class="btns" id="subBtns">
+          <button type="button" class="sel" onclick="setSub('정보', this)">정보</button>
+          <button type="button" onclick="setSub('국어', this)">국어</button>
+          <button type="button" onclick="setSub('수학', this)">수학</button>
+          <button type="button" onclick="setSub('영어', this)">영어</button>
+        </div>
+        <label>과제 내용</label>
+        <input type="text" id="title" placeholder="예: 모바일 웹 PPT 제출">
+        <label>마감일</label>
+        <input type="date" id="date">
+        <button type="button" class="main-btn" onclick="saveTask()">저장하기</button>
+      </div>
+    </main>
+  </div>
+  <script>
+    let currentSub = '정보';
+    document.getElementById('date').valueAsDate = new Date();
+    function setSub(sub, btn) {
+      currentSub = sub;
+      document.querySelectorAll('#subBtns button').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+    }
+    function saveTask() {
+      const title = document.getElementById('title').value;
+      const date = document.getElementById('date').value;
+      if (!title.trim()) { alert('과제 내용을 입력하세요.'); return; }
+      const list = JSON.parse(localStorage.getItem('tasks') || '[]');
+      list.push({ id: Date.now(), subject: currentSub, title, date, done: false });
+      localStorage.setItem('tasks', JSON.stringify(list));
+      document.getElementById('title').value = '';
+      document.getElementById('msg').innerHTML = '<div class="alert">과제가 저장되었습니다!</div>';
+      setTimeout(() => document.getElementById('msg').innerHTML = '', 2000);
+    }
+  </script>
+</body>
+</html>
