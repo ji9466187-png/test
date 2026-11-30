@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko" class="notranslate" translate="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google" content="notranslate">
+  <title>과제 체크 - 통계</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>📌 과제 체크</h1>
+      <nav>
+        <a href="index.html">등록</a>
+        <a href="list.html">목록</a>
+        <a href="stat.html" class="active">통계</a>
+      </nav>
+    </header>
+    <main>
+      <div class="card center">
+        <p>전체 과제: <strong id="total">0</strong>개 / 완료율: <strong id="rate">0%</strong></p>
+      </div>
+      <div class="card" id="chart"></div>
+    </main>
+  </div>
+  <script>
+    const list = JSON.parse(localStorage.getItem('tasks') || '[]');
+    const total = list.length;
+    const done = list.filter(x => x.done).length;
+    document.getElementById('total').innerText = total;
+    document.getElementById('rate').innerText = total ? Math.round((done / total) * 100) + '%' : '0%';
+    const subs = ['정보', '국어', '수학', '영어'];
+    document.getElementById('chart').innerHTML = subs.map(s => {
+      const cnt = list.filter(x => x.subject === s).length;
+      const pct = total ? Math.round((cnt / total) * 100) : 0;
+      return `
+        <div style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:13px;">
+            <span>${s}</span><span>${cnt}개 (${pct}%)</span>
+          </div>
+          <div class="bar-bg"><div class="bar" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+  </script>
+</body>
+</html>
